@@ -1,0 +1,29 @@
+bundle:
+  name: metadata-driven-pipelines
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog for all tables
+    default: sean_zhang_catalog
+  schema:
+    description: Schema for config and target tables
+    default: sdp_ingestion
+
+targets:
+  dev:
+    default: true
+    mode: development
+    workspace:
+      profile: fe-vm-sean-zhang
+    variables:
+      catalog: sean_zhang_catalog
+      schema: sdp_ingestion
+
+  prod:
+    mode: production
+    variables:
+      catalog: sean_zhang_catalog
+      schema: sdp_ingestion

@@ -1,0 +1,79 @@
+resources:
+  jobs:
+    metadata_driven_ingestion:
+      name: "[${bundle.target}] GSK Metadata-Driven Ingestion"
+      description: >
+        For Each workflow: queries config table for active sources,
+        then runs the SDP pipeline for each source sequentially.
+        Each iteration updates the pipeline's source_name parameter
+        and triggers a fresh update.
+      tags:
+        project: metadata-driven-pipelines
+        team: data-engineering
+
+      tasks:
+        - task_key: get_active_sources
+          description: Query config table and return list of active source names
+          notebook_task:
+            notebook_path: ../src/get_active_sources.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+
+        - task_key: ingest_all_sources
+          description: Run SDP pipeline for each active source
+          depends_on:
+            - task_key: get_active_sources
+          for_each_task:
+            inputs: "{{tasks.get_active_sources.values.source_names}}"
+            concurrency: 1  # Sequential: each iteration updates the shared pipeline config
+            task:
+              task_key: run_sdp_for_source
+              notebook_task:
+                notebook_path: ../src/run_sdp_for_source.py
+                base_parameters:
+                  source_name: "{{input}}"
+                  pipeline_id: ${resources.pipelines.sdp_ingestion_pipeline.id}
+                  config_table: "${var.catalog}.${var.schema}.ingestion_config"
+
+    # Fallback: notebook-based ingestion (no SDP dependency, fully parallel)
+    metadata_driven_ingestion_notebook:
+      name: "[${bundle.target}] GSK Metadata-Driven Ingestion (Notebook Fallback)"
+      description: >
+        Fallback using plain Spark notebooks instead of SDP.
+        Same config table, same For Each pattern, runs fully in parallel.
+
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: config_schema
+          default: ${var.schema}
+        - name: bronze_schema
+          default: bronze
+        - name: silver_schema
+          default: silver
+
+      tasks:
+        - task_key: get_sources
+          notebook_task:
+            notebook_path: ../src/01_get_sources.py
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"
+              config_schema: "{{job.parameters.config_schema}}"
+
+        - task_key: ingest_all_sources
+          depends_on:
+            - task_key: get_sources
+          for_each_task:
+            inputs: "{{tasks.get_sources.values.sources}}"
+            concurrency: 10
+            task:
+              task_key: ingest_source
+              notebook_task:
+                notebook_path: ../src/02_ingest_source.py
+                base_parameters:
+                  source_config: "{{input}}"
+                  catalog: "{{job.parameters.catalog}}"
+                  config_schema: "{{job.parameters.config_schema}}"
+                  bronze_schema: "{{job.parameters.bronze_schema}}"
+                  silver_schema: "{{job.parameters.silver_schema}}"

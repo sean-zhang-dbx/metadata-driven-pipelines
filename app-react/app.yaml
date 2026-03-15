@@ -1,0 +1,12 @@
+command:
+  - "uvicorn"
+  - "app:app"
+env:
+  - name: DATABRICKS_WAREHOUSE_ID
+    value: "16ad82bead3f55b5"
+  - name: CATALOG
+    value: "sean_zhang_catalog"
+  - name: SCHEMA
+    value: "sdp_ingestion"
+  - name: JOB_ID
+    value: "1028816277216340"
