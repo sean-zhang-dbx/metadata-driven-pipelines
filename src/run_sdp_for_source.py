@@ -41,6 +41,9 @@ w.pipelines.update(
     libraries=pipeline.spec.libraries,
     catalog=pipeline.spec.catalog,
     target=pipeline.spec.target,
+    serverless=pipeline.spec.serverless if pipeline.spec.serverless is not None else True,
+    development=pipeline.spec.development,
+    continuous=pipeline.spec.continuous,
 )
 
 print(f"Updated pipeline config: source_name = {source_name}")

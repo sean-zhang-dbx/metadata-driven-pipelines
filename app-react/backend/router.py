@@ -227,7 +227,8 @@ def preview_table(source_name: str, layer: str):
     table = f"{CATALOG}.{SCHEMA}.{layer}_{prefix}{suffix}"
     try:
         cols, data = run_sql(f"SELECT * FROM {table} LIMIT 20")
-        return PreviewData(columns=cols, rows=data, table_name=table, layer=layer)
+        clean_rows = [[str(v) if v is not None else "" for v in row] for row in data]
+        return PreviewData(columns=cols, rows=clean_rows, table_name=table, layer=layer)
     except Exception as e:
         raise HTTPException(status_code=404, detail=f"Table {table} not found: {e}")
 

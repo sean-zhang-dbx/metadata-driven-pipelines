@@ -1,0 +1,12 @@
+command:
+  - "uvicorn"
+  - "app:app"
+env:
+  - name: DATABRICKS_WAREHOUSE_ID
+    value: "__WAREHOUSE_ID__"
+  - name: CATALOG
+    value: "__CATALOG__"
+  - name: SCHEMA
+    value: "__SCHEMA__"
+  - name: JOB_ID
+    value: "__JOB_ID__"

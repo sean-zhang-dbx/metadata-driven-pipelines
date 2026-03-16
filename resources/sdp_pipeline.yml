@@ -4,6 +4,7 @@ resources:
       name: "[${bundle.target}] Metadata-Driven SDP Ingestion"
       catalog: ${var.catalog}
       target: ${var.schema}
+      serverless: true
       libraries:
         - notebook:
             path: ../src/02b_sdp_pipeline_template.py
@@ -12,4 +13,3 @@ resources:
         config_table: "${var.catalog}.${var.schema}.ingestion_config"
       development: true
       continuous: false
-      photon: true

@@ -11,6 +11,12 @@ variables:
   schema:
     description: Schema for config and target tables
     default: sdp_ingestion
+  warehouse_id:
+    description: SQL warehouse ID for the app
+    default: "16ad82bead3f55b5"
+  app_name:
+    description: Databricks App name
+    default: mdp-onboard-react
 
 targets:
   dev:

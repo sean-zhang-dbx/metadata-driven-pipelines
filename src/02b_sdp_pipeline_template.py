@@ -111,7 +111,7 @@ def bronze_table():
 
 def _silver_logic():
     """Silver transform logic: clean, validate, enrich from config."""
-    df = spark.read.table(f"bronze_{TABLE_PREFIX}")
+    df = spark.readStream.table(f"bronze_{TABLE_PREFIX}")
 
     trim_cols = SILVER_TRANSFORMS.get("trim_columns", [])
     for col_name in trim_cols:
